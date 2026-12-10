@@ -40,8 +40,6 @@
   const MODES = {
     REMOVE: { label: 'Remove', verb: 'Take', past: 'Removed', cls: 'amber', sub: 'Take items out of a drawer', ic: 'out',
       reasons: ['Training', 'Call / Incident', 'Maintenance', 'Other'] },
-    RETURN: { label: 'Return', verb: 'Return', past: 'Returned', cls: 'green', sub: 'Put borrowed items back', ic: 'in',
-      reasons: ['Unused', 'Damaged', 'Other'] },
     RESTOCK: { label: 'Restock', verb: 'Add', past: 'Restocked', cls: 'blue', sub: 'Add new stock to a drawer', ic: 'plus',
       reasons: ['New delivery', 'Transfer in', 'Count correction'] },
   };
@@ -73,21 +71,6 @@
   const clockText = () => new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   const dateText = () => new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
   const shortTime = (iso) => new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-
-  /** Returnable items a member has taken and not yet brought back: { itemId: qty }. */
-  function outMap(memberId) {
-    const m = {};
-    for (const e of st().log) {
-      if (e.memberId !== memberId) continue;
-      if (e.action === 'REMOVE') m[e.itemId] = (m[e.itemId] || 0) + e.qty;
-      else if (e.action === 'RETURN') m[e.itemId] = (m[e.itemId] || 0) - e.qty;
-    }
-    for (const id of Object.keys(m)) {
-      const it = byId(st().items, id);
-      if (!it || !it.returnable || m[id] <= 0) delete m[id];
-    }
-    return m;
-  }
 
   // ---------- shared chrome ----------
   function header(title, right = '', left = '') {
@@ -183,21 +166,20 @@
 
   // ---------- member: main menu ----------
   function renderMenu() {
-    const out = outMap(session.member.id);
-    const ids = Object.keys(out);
+    const recent = st().log.filter((e) => e.memberId === session.member.id).slice(-6).reverse();
     const tile = (mode) => {
       const M = MODES[mode];
-      return `<button class="tile ${M.cls}" data-act="mode" data-mode="${mode}">${icon(M.ic, 44)}<span>${M.label}</span><small>${M.sub}</small></button>`;
+      return `<button class="tile ${M.cls}" data-act="mode" data-mode="${mode}">${icon(M.ic, 48)}<span>${M.label}</span><small>${M.sub}</small></button>`;
     };
     setScreen('menu', header('Main menu', memberRight()) + `
     <main class="menu">
-      <div class="tiles">${tile('REMOVE')}${tile('RETURN')}${tile('RESTOCK')}</div>
-      <aside class="panel out-panel">
-        <h3>You have out</h3>
-        <div class="out-list">${ids.length
-          ? ids.map((id) => `<div class="out-line"><span>${esc(byId(st().items, id).name)}</span><b>${out[id]}</b></div>`).join('')
-          : '<div class="empty">Nothing checked out</div>'}</div>
-        ${ids.length ? '<button class="btn green block" data-act="mode" data-mode="RETURN">Return items</button>' : ''}
+      <div class="tiles">${tile('REMOVE')}${tile('RESTOCK')}</div>
+      <aside class="panel recent-panel">
+        <h3>Your recent activity</h3>
+        <div class="recent-list">${recent.length
+          ? recent.map((e) => `<div class="recent-line"><span class="pill ${e.action === 'REMOVE' ? 'amber' : 'blue'}">${e.action === 'REMOVE' ? '−' : '+'}${e.qty}</span>
+              <span class="rl-name">${esc(e.itemName)}<small>${esc(shortTime(e.ts))}</small></span></div>`).join('')
+          : '<div class="empty">No activity yet</div>'}</div>
       </aside>
     </main>`);
   }
@@ -205,8 +187,7 @@
   // ---------- member: choose items ----------
   function renderSelect(mode) {
     const M = MODES[mode];
-    const mine = Object.keys(outMap(session.member.id)).length > 0;
-    Object.assign(session, { mode, cart: {}, reason: null, cat: mode === 'RETURN' && mine ? 'mine' : 'all', search: '' });
+    Object.assign(session, { mode, cart: {}, reason: null, cat: 'all', search: '' });
     setScreen('select', header(`${M.label} items`, memberRight(), backBtn('menu', 'Menu')) + `
     <main class="select mode-${M.cls}">
       <nav class="cats" id="cats"></nav>
@@ -224,9 +205,6 @@
 
   function renderCats() {
     const cats = [{ id: 'all', name: 'All items', color: '#64748b' }];
-    if (session.mode === 'RETURN' && Object.keys(outMap(session.member.id)).length) {
-      cats.unshift({ id: 'mine', name: 'My items out', color: '#16a34a' });
-    }
     cats.push(...st().categories);
     $('#cats').innerHTML = cats.map((c) => `<button class="cat-btn ${session.cat === c.id && !session.search ? 'on' : ''}" data-act="cat" data-id="${c.id}">
         <span class="dot" style="background:${c.color}"></span><span class="cat-name">${esc(c.name)}</span></button>`).join('');
@@ -234,27 +212,23 @@
 
   function visibleItems() {
     const q = session.search.trim().toLowerCase();
-    const out = outMap(session.member.id);
     const list = st().items.filter((it) => {
       if (q) return it.name.toLowerCase().includes(q) || (catOf(it)?.name || '').toLowerCase().includes(q);
       if (session.cat === 'all') return true;
-      if (session.cat === 'mine') return out[it.id] > 0;
       return it.categoryId === session.cat;
     });
     return list.sort((a, b) =>
-      (session.mode === 'RETURN' ? (out[b.id] > 0) - (out[a.id] > 0) : 0) ||
       drawerNum(a) - drawerNum(b) || a.name.localeCompare(b.name));
   }
 
   function renderItemList() {
-    const out = outMap(session.member.id);
     const list = visibleItems();
     $('#item-list').innerHTML = list.length ? list.map((it) => {
       const d = drawerOf(it), c = catOf(it), inCart = session.cart[it.id] || 0;
       const empty = session.mode === 'REMOVE' && it.qty === 0;
       return `<button class="item-row ${isLow(it) ? 'low' : ''} ${inCart ? 'in-cart' : ''}" data-act="add-item" data-id="${it.id}" ${empty ? 'disabled' : ''}>
         <span class="dot" style="background:${c?.color || '#64748b'}"></span>
-        <span class="item-name">${esc(it.name)}<small>${esc(c?.name || 'Uncategorized')}${out[it.id] ? ` · <em>you have ${out[it.id]}</em>` : ''}</small></span>
+        <span class="item-name">${esc(it.name)}<small>${esc(c?.name || 'Uncategorized')}</small></span>
         ${inCart ? `<span class="sel-badge">${inCart} selected</span>` : ''}
         <span class="drawer-badge">D${d?.number ?? '?'}</span>
         <span class="qty"><b>${it.qty}</b><small>${empty ? 'out of stock' : isLow(it) ? 'low' : 'in drawer'}</small></span>
@@ -500,7 +474,7 @@
         ${items.map((it) => {
           const c = catOf(it), d = drawerOf(it);
           return `<tr class="${isLow(it) ? 'low' : ''}">
-            <td><b>${esc(it.name)}</b>${it.returnable ? '' : ' <span class="tag">consumable</span>'}</td>
+            <td><b>${esc(it.name)}</b></td>
             <td><span class="dot" style="background:${c?.color || '#64748b'}"></span> ${esc(c?.name || '—')}</td>
             <td>${d ? `D${d.number}` : '—'}</td>
             <td class="num qtycell">${it.qty}</td><td class="num muted">${it.par}</td>
@@ -543,12 +517,12 @@
       const list = [...s.members].sort((a, b) => a.name.localeCompare(b.name));
       return `<div class="tab-head"><h2>Members</h2><span class="muted">${list.filter((m) => m.active).length} active</span>
           <button class="btn primary sm" data-act="member-edit">+ Add member</button></div>
-        <table class="tbl"><thead><tr><th>Name</th><th>PIN</th><th>Status</th><th>Items out</th><th></th></tr></thead><tbody>
+        <table class="tbl"><thead><tr><th>Name</th><th>PIN</th><th>Status</th><th>Last activity</th><th></th></tr></thead><tbody>
         ${list.map((m) => {
-          const out = Object.values(outMap(m.id)).reduce((a, b) => a + b, 0);
+          const last = [...st().log].reverse().find((e) => e.memberId === m.id);
           return `<tr class="${m.active ? '' : 'inactive'}"><td><b>${esc(m.name)}</b></td><td class="muted">${'•'.repeat(m.pin.length)}</td>
             <td>${m.active ? '<span class="pill green">Active</span>' : '<span class="pill">Inactive</span>'}</td>
-            <td>${out || '<span class="muted">—</span>'}</td>
+            <td class="muted">${last ? esc(shortTime(last.ts)) : '—'}</td>
             <td class="num"><button class="btn ghost sm" data-act="member-edit" data-id="${m.id}">Edit</button></td></tr>`;
         }).join('')}</tbody></table>`;
     },
@@ -565,7 +539,7 @@
         ${rows.map((e) => `<tr>
           <td class="muted nowrap">${esc(shortTime(e.ts))}</td>
           <td>${esc(e.memberName)}</td>
-          <td><span class="pill ${{ REMOVE: 'amber', RETURN: 'green', RESTOCK: 'blue' }[e.action] || ''}">${esc(e.action)}</span></td>
+          <td><span class="pill ${{ REMOVE: 'amber', RESTOCK: 'blue' }[e.action] || ''}">${esc(e.action)}</span></td>
           <td>${esc(e.itemName)}<small>D${esc(e.drawer)}${e.reason ? ` · ${esc(e.reason)}` : ''}</small></td>
           <td class="num"><b>${e.action === 'ADJUST' && e.qty > 0 ? '+' : ''}${e.qty}</b></td>
           <td class="num muted">${e.qtyAfter}</td>
@@ -617,13 +591,12 @@
         { key: 'qty', label: 'Quantity in drawer', type: 'num', value: it ? it.qty : 0, max: 4 },
         { key: 'par', label: 'Low-stock alert at', type: 'num', value: it ? it.par : 1, max: 4 },
         { key: 'unit', label: 'Unit (each, pair, box…)', value: it?.unit || 'each', max: 12 },
-        { key: 'returnable', label: 'Returnable: track who has it until it comes back', type: 'check', value: it ? it.returnable : true },
       ],
       onSave(v) {
         if (!v.name) return 'Enter an item name.';
         if (Number.isNaN(v.qty) || Number.isNaN(v.par)) return 'Quantity and low-stock level must be whole numbers.';
         if (s.items.some((x) => x !== it && x.name.toLowerCase() === v.name.toLowerCase())) return 'An item with that name already exists.';
-        const data = { name: v.name, categoryId: v.categoryId, drawerId: v.drawerId, par: v.par, unit: v.unit || 'each', returnable: v.returnable };
+        const data = { name: v.name, categoryId: v.categoryId, drawerId: v.drawerId, par: v.par, unit: v.unit || 'each' };
         if (it) {
           const old = it.qty;
           Object.assign(it, data, { qty: v.qty });

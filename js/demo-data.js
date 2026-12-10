@@ -29,37 +29,37 @@ const DemoData = {
       ['drw_6', 6, 'Rescue & Forcible Entry'],
     ].map(([id, number, name]) => ({ id, number, name }));
 
-    // [id, name, category, drawer, qty, par, unit, returnable]
+    // [id, name, category, drawer, qty, par, unit]
     const items = [
-      ['itm_wrench', 'Adjustable Wrench 10"', 'cat_hand', 'drw_1', 4, 2, 'each', true],
-      ['itm_screw', 'Screwdriver Set', 'cat_hand', 'drw_1', 3, 1, 'set', true],
-      ['itm_knife', 'Utility Knife', 'cat_hand', 'drw_1', 6, 2, 'each', true],
-      ['itm_hydrant', 'Hydrant Wrench', 'cat_hand', 'drw_1', 5, 2, 'each', true],
-      ['itm_pliers', 'Lineman Pliers', 'cat_hand', 'drw_1', 4, 2, 'each', true],
-      ['itm_aa', 'AA Batteries', 'cat_batt', 'drw_2', 44, 24, 'each', false],
-      ['itm_aaa', 'AAA Batteries', 'cat_batt', 'drw_2', 8, 12, 'each', false],
-      ['itm_9v', '9V Batteries', 'cat_batt', 'drw_2', 10, 4, 'each', false],
-      ['itm_radbatt', 'Radio Battery Pack', 'cat_batt', 'drw_2', 8, 4, 'each', true],
-      ['itm_charger', 'Flashlight Charger', 'cat_batt', 'drw_2', 3, 1, 'each', true],
-      ['itm_nitrile', 'Nitrile Gloves (L)', 'cat_ppe', 'drw_3', 6, 3, 'box', false],
-      ['itm_extgloves', 'Extrication Gloves', 'cat_ppe', 'drw_3', 8, 4, 'pair', false],
-      ['itm_glasses', 'Safety Glasses', 'cat_ppe', 'drw_3', 12, 6, 'each', false],
-      ['itm_n95', 'N95 Respirators', 'cat_ppe', 'drw_3', 30, 10, 'each', false],
-      ['itm_ear', 'Ear Plugs', 'cat_ppe', 'drw_3', 30, 10, 'pair', false],
-      ['itm_flash', 'Handheld Flashlight', 'cat_light', 'drw_4', 5, 3, 'each', true],
-      ['itm_helmet', 'Helmet Light', 'cat_light', 'drw_4', 1, 2, 'each', true],
-      ['itm_headlamp', 'Headlamp', 'cat_light', 'drw_4', 4, 2, 'each', true],
-      ['itm_glow', 'Light Sticks', 'cat_light', 'drw_4', 24, 10, 'each', false],
-      ['itm_radio', 'Portable Radio', 'cat_radio', 'drw_5', 3, 2, 'each', true],
-      ['itm_mic', 'Lapel Speaker Mic', 'cat_radio', 'drw_5', 5, 2, 'each', true],
-      ['itm_holster', 'Radio Holster', 'cat_radio', 'drw_5', 6, 2, 'each', true],
-      ['itm_chock', 'Door Chocks', 'cat_rescue', 'drw_6', 12, 6, 'each', true],
-      ['itm_webbing', 'Tubular Webbing 20 ft', 'cat_rescue', 'drw_6', 6, 3, 'each', true],
-      ['itm_carabiner', 'Carabiners', 'cat_rescue', 'drw_6', 10, 6, 'each', true],
-      ['itm_punch', 'Window Punch', 'cat_rescue', 'drw_6', 4, 2, 'each', true],
-      ['itm_prybar', 'Pry Bar', 'cat_rescue', 'drw_6', 2, 1, 'each', true],
-    ].map(([id, name, categoryId, drawerId, qty, par, unit, returnable]) =>
-      ({ id, name, categoryId, drawerId, qty, par, unit, returnable }));
+      ['itm_wrench', 'Adjustable Wrench 10"', 'cat_hand', 'drw_1', 4, 2, 'each'],
+      ['itm_screw', 'Screwdriver Set', 'cat_hand', 'drw_1', 3, 1, 'set'],
+      ['itm_knife', 'Utility Knife', 'cat_hand', 'drw_1', 6, 2, 'each'],
+      ['itm_hydrant', 'Hydrant Wrench', 'cat_hand', 'drw_1', 5, 2, 'each'],
+      ['itm_pliers', 'Lineman Pliers', 'cat_hand', 'drw_1', 4, 2, 'each'],
+      ['itm_aa', 'AA Batteries', 'cat_batt', 'drw_2', 44, 24, 'each'],
+      ['itm_aaa', 'AAA Batteries', 'cat_batt', 'drw_2', 8, 12, 'each'],
+      ['itm_9v', '9V Batteries', 'cat_batt', 'drw_2', 10, 4, 'each'],
+      ['itm_radbatt', 'Radio Battery Pack', 'cat_batt', 'drw_2', 8, 4, 'each'],
+      ['itm_charger', 'Flashlight Charger', 'cat_batt', 'drw_2', 3, 1, 'each'],
+      ['itm_nitrile', 'Nitrile Gloves (L)', 'cat_ppe', 'drw_3', 6, 3, 'box'],
+      ['itm_extgloves', 'Extrication Gloves', 'cat_ppe', 'drw_3', 8, 4, 'pair'],
+      ['itm_glasses', 'Safety Glasses', 'cat_ppe', 'drw_3', 12, 6, 'each'],
+      ['itm_n95', 'N95 Respirators', 'cat_ppe', 'drw_3', 30, 10, 'each'],
+      ['itm_ear', 'Ear Plugs', 'cat_ppe', 'drw_3', 30, 10, 'pair'],
+      ['itm_flash', 'Handheld Flashlight', 'cat_light', 'drw_4', 5, 3, 'each'],
+      ['itm_helmet', 'Helmet Light', 'cat_light', 'drw_4', 1, 2, 'each'],
+      ['itm_headlamp', 'Headlamp', 'cat_light', 'drw_4', 4, 2, 'each'],
+      ['itm_glow', 'Light Sticks', 'cat_light', 'drw_4', 24, 10, 'each'],
+      ['itm_radio', 'Portable Radio', 'cat_radio', 'drw_5', 3, 2, 'each'],
+      ['itm_mic', 'Lapel Speaker Mic', 'cat_radio', 'drw_5', 5, 2, 'each'],
+      ['itm_holster', 'Radio Holster', 'cat_radio', 'drw_5', 6, 2, 'each'],
+      ['itm_chock', 'Door Chocks', 'cat_rescue', 'drw_6', 12, 6, 'each'],
+      ['itm_webbing', 'Tubular Webbing 20 ft', 'cat_rescue', 'drw_6', 6, 3, 'each'],
+      ['itm_carabiner', 'Carabiners', 'cat_rescue', 'drw_6', 10, 6, 'each'],
+      ['itm_punch', 'Window Punch', 'cat_rescue', 'drw_6', 4, 2, 'each'],
+      ['itm_prybar', 'Pry Bar', 'cat_rescue', 'drw_6', 2, 1, 'each'],
+    ].map(([id, name, categoryId, drawerId, qty, par, unit]) =>
+      ({ id, name, categoryId, drawerId, qty, par, unit }));
 
     const members = [
       ['mbr_1', 'Alex Rivera', '1234', true],
@@ -69,7 +69,7 @@ const DemoData = {
       ['mbr_5', 'Taylor Brooks', '4321', false],
     ].map(([id, name, pin, active]) => ({ id, name, pin, active }));
 
-    // A few past transactions so the activity log and "You have out" are not empty.
+    // A few past transactions so the activity log and recent activity are not empty.
     // Marked as already synced so they never get sent to a real spreadsheet.
     const hour = 3600 * 1000, now = Date.now();
     const past = [
@@ -78,7 +78,7 @@ const DemoData = {
       [now - 20 * hour, 'mbr_1', 'REMOVE', 'itm_flash', 1, 5, 'Call / Incident'],
       [now - 20 * hour, 'mbr_1', 'REMOVE', 'itm_aa', 4, 44, 'Call / Incident'],
       [now - 3 * hour, 'mbr_4', 'REMOVE', 'itm_webbing', 1, 6, 'Training'],
-      [now - 1 * hour, 'mbr_4', 'RETURN', 'itm_webbing', 1, 6, 'Unused'],
+      [now - 1 * hour, 'mbr_1', 'RESTOCK', 'itm_aa', 2, 44, 'Count correction'],
     ];
     const log = past.map(([ts, memberId, action, itemId, qty, qtyAfter, reason], i) => {
       const m = members.find((x) => x.id === memberId);

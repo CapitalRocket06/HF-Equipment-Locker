@@ -1,6 +1,6 @@
 # HF Equipment Locker
 
-A touchscreen UI for a Raspberry Pi with a 7″ display, mounted on a toolbox. It works like a hospital Pyxis cabinet: members log in with a PIN, choose what they are taking, returning or restocking, and the screen tells them which drawer to open. Every transaction is logged, and the log can sync to a Google Sheet that the ETCO checks online.
+A touchscreen UI for a Raspberry Pi with a 7″ display, mounted on a toolbox. It works like a hospital Pyxis cabinet: members log in with a PIN, choose what they are taking out or restocking, and the screen tells them which drawer to open. Every transaction is logged, and the log can sync to a Google Sheet that the ETCO checks online.
 
 Right now this is a **working demo**. It runs in any browser with sample fire/EMS gear. The drawer locks are simulated until the hardware is wired.
 
@@ -22,13 +22,13 @@ You can type PINs on the Mac keyboard. **Reset demo** in the top bar restores th
 
 **Members**
 - Log in with a 4–6 digit PIN. They are logged out automatically after 60 seconds idle (adjustable).
-- **Remove**, **Return** or **Restock** items. Members filter by category or search, and set quantities with +/−.
+- **Remove** or **Restock** items. Members filter by category or search, and set quantities with +/−.
 - An optional quick reason: Training, Call / Incident, Maintenance, and so on.
 - A Pyxis-style unlock step for each drawer: *"Drawer 3 is unlocked. Take 2 × N95 Respirators, then close it."* When several drawers are involved, the screen goes through them one at a time.
-- The menu shows **You have out**: returnable items the member took and hasn't brought back yet.
+- The menu shows the member's recent activity.
 
 **Admin** (separate PIN)
-- **Inventory**: add and edit items with name, category, drawer, quantity, low-stock level, unit, and whether the item is returnable or consumable. Hand count changes are logged as `ADJUST`.
+- **Inventory**: add and edit items with name, category, drawer, quantity, low-stock level and unit. Hand count changes are logged as `ADJUST`.
 - **Drawers**: add, rename and renumber drawers, and send a **Test** unlock to each one.
 - **Categories**: add item categories with a color.
 - **Members**: add members, set PINs, and mark them active or inactive.
@@ -62,7 +62,7 @@ pi/lock_server.py     small GPIO relay server for drawer locks (starting point)
 6. On the locker, go to **Admin → Settings**. Paste the URL, plus the token if you set one, and save. **Activity → Sync now** sends any waiting rows right away.
 
 The Sheet gets two tabs:
-- **Transactions**: one row per removal, return, restock or admin adjustment, with time, member, item, drawer, quantity, quantity after, and reason.
+- **Transactions**: one row per removal, restock or admin adjustment, with time, member, item, drawer, quantity, quantity after, and reason.
 - **Inventory**: current stock for every item, replaced on each sync. Items below their low-stock level are highlighted.
 
 Every transaction is saved on the Pi first. If the network is down, rows wait and are retried every minute. Each row carries an ID, so a retry never creates a duplicate.
