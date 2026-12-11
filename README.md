@@ -91,7 +91,7 @@ Every transaction is saved on the Pi first. If the network is down, rows wait an
 
 ### Drawer locks
 
-See [docs/shopping-list.md](docs/shopping-list.md) for the parts to buy.
+See [docs/shopping-list.md](docs/shopping-list.md) for the parts to buy, and [docs/build-guide.html](docs/build-guide.html) (open it in a browser) for step-by-step build drawings: lock mounting, wiring, software setup and a test checklist.
 
 `pi/lock_server.py` is a small local server that pulses one relay channel per drawer. A common setup is a 12 V solenoid or cabinet lock per drawer on a relay board.
 

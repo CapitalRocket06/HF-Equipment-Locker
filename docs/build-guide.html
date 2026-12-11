@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HF Equipment Locker build guide</title>
+<meta name="claude:search" content="Step-by-step build instructions for turning a 5-drawer rolling tool cabinet into a PIN-controlled equipment locker with a Raspberry Pi touchscreen and electric drawer locks. Includes drawings of the finished cabinet, lock mounting cutaways, a full relay wiring schematic, cable routing, software setup and a test checklist. Like an assembly manual or wiring diagram sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a clear, calm assembly manual for a student volunteer doing their first hardware build.
+   IDEA: the printed instruction sheet that comes in the box, with numbered steps, drawings and part callouts.
+   PICTURE: line drawings of the real Kobalt cabinet: the finished locker, a side cutaway, the wiring schematic.
+   COLOUR and TYPE: Harpur's Ferry navy, blue and gold on white. Anton headings, Inter body.
+   LAYOUT: drawing-led bands, each step a heading, then the drawing, then short numbered instructions. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0a1a2c);--panel:light-dark(#f3f5f8,#10263f);--ink:light-dark(#0b2b4c,#e8eef6);
+ --muted:light-dark(#5f6f86,#9fb2c8);--line:light-dark(#dde3eb,#24405f);--blue:light-dark(#1f6aa5,#5fb0ea);
+ --gold:#f5c400;--goldink:light-dark(#8a6d00,#f5c400);--red:light-dark(#c62828,#ff7a7a);--steel:light-dark(#e6eaef,#1c3552);
+ --steel2:light-dark(#c9d1db,#2c4a6c);--wire:light-dark(#111,#ddd)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.4vw,38px)}
+h3{font-size:17px;margin:1.4em 0 .4em}
+p,li{max-width:70ch}
+a{color:var(--blue)}
+code{font:14px/1.4 ui-monospace,Menlo,monospace;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font:14px/1.5 ui-monospace,Menlo,monospace;margin:0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:linear-gradient(180deg,#0b2b4c,#123c66);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero p{color:#d6e3f1}.hero h1 span{color:var(--gold)}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{border:1px solid #ffffff40;border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav.scroll a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px;padding:8px 12px;border-radius:8px;min-height:40px;display:flex;align-items:center}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--panel)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+.alt{background:var(--panel)}
+.step{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.num{display:inline-flex;width:40px;height:40px;border-radius:50%;background:var(--gold);color:#0b2b4c;font:24px Anton,Impact,sans-serif;align-items:center;justify-content:center;margin-bottom:10px}
+figure{margin:0}figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;color:var(--muted);margin-top:8px}
+ol.do{padding-left:1.3em}ol.do li{margin:.45em 0}
+.note{border-left:4px solid var(--gold);background:var(--panel);padding:12px 16px;border-radius:0 10px 10px 0;margin:16px 0;font-size:15px}
+.alt .note{background:var(--bg)}
+.warn{border-left-color:var(--red)}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--bg)}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600}
+td.n{text-align:right;white-space:nowrap}td.p{white-space:nowrap}
+.checks{list-style:none;padding:0;display:grid;gap:8px}
+.checks label{display:flex;gap:12px;align-items:flex-start;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;min-height:44px}
+.checks input{width:22px;height:22px;flex:none;accent-color:#1f6aa5;margin-top:1px}
+.checks input:checked+span{color:var(--muted);text-decoration:line-through}
+.prog{font-weight:600;color:var(--blue)}
+/* drawing classes */
+.st{fill:var(--steel);stroke:var(--ink);stroke-width:1.6}
+.st2{fill:var(--steel2);stroke:var(--ink);stroke-width:1.4}
+.ln{fill:none;stroke:var(--ink);stroke-width:1.6}
+.thin{fill:none;stroke:var(--muted);stroke-width:1}
+.dash{fill:none;stroke:var(--muted);stroke-width:1.2;stroke-dasharray:5 4}
+.lbl{fill:var(--ink);font:600 13px Inter,sans-serif}
+.sm{fill:var(--muted);font:12px Inter,sans-serif}
+.lead{fill:none;stroke:var(--blue);stroke-width:1.2}
+.dot{fill:var(--blue)}
+.gold{fill:var(--gold);stroke:#0b2b4c;stroke-width:1.4}
+.navy{fill:#0b2b4c}
+.lock{fill:#2b2f36;stroke:var(--ink);stroke-width:1.4}
+.bolt{fill:#b8c0c9;stroke:var(--ink);stroke-width:1.2}
+.w12{fill:none;stroke:var(--red);stroke-width:2.6}
+.wgnd{fill:none;stroke:var(--wire);stroke-width:2.6}
+.wsig{fill:none;stroke:var(--blue);stroke-width:2}
+.w5{fill:none;stroke:#e08a00;stroke-width:2}
+.hero .lbl{fill:#fff}.hero .sm{fill:#c6d6e8}.hero .lead{stroke:var(--gold)}.hero .dot{fill:var(--gold)}
+.hero .st{fill:#dfe5ec;stroke:#0b2b4c}.hero .st2{fill:#b9c3cf;stroke:#0b2b4c}.hero .ln{stroke:#0b2b4c}
+@media(max-width:820px){.hero .wrap,.step{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+ <div class="wrap">
+  <div>
+   <h1>Equipment Locker <span>build guide</span></h1>
+   <p>How to turn the station's Kobalt 5-drawer rolling cabinet into a PIN-controlled locker. A 7″ Raspberry Pi touchscreen sits on top, and each drawer gets a 12 V electric lock that opens only after a member logs in.</p>
+   <p>Work through the steps in order. Every drawing is of this cabinet, but measure yours before you drill.</p>
+   <div class="meta"><span class="chip">About 1–2 days</span><span class="chip">Core parts $270–340</span><span class="chip">No soldering needed</span></div>
+  </div>
+  <figure>
+   <svg viewBox="0 0 560 470" role="img" aria-label="The finished locker: a five-drawer stainless cabinet on casters with a touchscreen mounted on top, a small electronics box on its right side and a power cord to the wall.">
+    <!-- screen on top -->
+    <rect x="150" y="18" width="190" height="122" rx="10" class="navy" stroke="#0b2b4c"/>
+    <rect x="160" y="28" width="170" height="102" rx="4" fill="#f3f5f8"/>
+    <rect x="160" y="28" width="170" height="16" fill="#fff"/>
+    <rect x="166" y="32" width="8" height="8" rx="2" fill="#1f6aa5"/>
+    <rect x="178" y="33" width="44" height="6" rx="2" fill="#0b2b4c"/>
+    <rect x="160" y="44" width="170" height="40" fill="#123c66"/>
+    <rect x="170" y="54" width="70" height="9" rx="2" fill="#fff"/>
+    <rect x="170" y="67" width="46" height="5" rx="2" fill="#f5c400"/>
+    <g fill="#fff" stroke="#dde3eb">
+     <rect x="255" y="90" width="20" height="12" rx="2"/><rect x="279" y="90" width="20" height="12" rx="2"/><rect x="303" y="90" width="20" height="12" rx="2"/>
+     <rect x="255" y="105" width="20" height="12" rx="2"/><rect x="279" y="105" width="20" height="12" rx="2"/><rect x="303" y="105" width="20" height="12" rx="2"/>
+    </g>
+    <rect x="170" y="92" width="72" height="26" rx="3" fill="#1f6aa5"/>
+    <path d="M215 140 L205 160 H285 L275 140 Z" class="st2"/>
+    <!-- cabinet body -->
+    <rect x="70" y="160" width="350" height="255" rx="6" class="st"/>
+    <rect x="70" y="160" width="350" height="14" class="st2"/>
+    <g id="drawers">
+     <rect x="84" y="182" width="322" height="36" rx="3" class="st"/>
+     <rect x="84" y="224" width="322" height="36" rx="3" class="st"/>
+     <rect x="84" y="266" width="322" height="36" rx="3" class="st"/>
+     <rect x="84" y="308" width="322" height="44" rx="3" class="st"/>
+     <rect x="84" y="358" width="322" height="48" rx="3" class="st"/>
+    </g>
+    <g class="st2">
+     <rect x="180" y="194" width="130" height="8" rx="4"/><rect x="180" y="236" width="130" height="8" rx="4"/>
+     <rect x="180" y="278" width="130" height="8" rx="4"/><rect x="180" y="324" width="130" height="8" rx="4"/>
+     <rect x="180" y="376" width="130" height="8" rx="4"/>
+    </g>
+    <g font-family="Anton,Impact,sans-serif" font-size="15" fill="#0b2b4c">
+     <text x="96" y="205">1</text><text x="96" y="247">2</text><text x="96" y="289">3</text><text x="96" y="335">4</text><text x="96" y="387">5</text>
+    </g>
+    <circle cx="384" cy="167" r="4" class="st2"/>
+    <!-- casters -->
+    <g class="st2"><rect x="88" y="415" width="22" height="12"/><rect x="380" y="415" width="22" height="12"/></g>
+    <g fill="#2b2f36"><circle cx="99" cy="438" r="12"/><circle cx="391" cy="438" r="12"/></g>
+    <!-- side electronics box -->
+    <rect x="420" y="186" width="44" height="74" rx="4" fill="#3a4350" stroke="#0b2b4c" stroke-width="1.4"/>
+    <circle cx="442" cy="200" r="3" fill="#7bd389"/>
+    <!-- cords -->
+    <path d="M330 140 C 380 150, 410 170, 430 186" stroke="#111" stroke-width="2.5" fill="none"/>
+    <path d="M442 260 C 445 330, 470 380, 500 450 L 540 450" stroke="#111" stroke-width="3" fill="none"/>
+    <rect x="530" y="438" width="20" height="24" rx="3" fill="#3a4350"/>
+    <!-- callouts -->
+    <g class="lead"><path d="M345 60 H 400"/><path d="M464 210 V 162"/><path d="M150 205 H 30 V 120"/><path d="M500 450 V 420"/></g>
+    <g class="dot"><circle cx="345" cy="60" r="3"/><circle cx="464" cy="210" r="3"/><circle cx="150" cy="205" r="3"/></g>
+    <text x="404" y="56" class="lbl">7″ touchscreen</text><text x="404" y="72" class="sm">Pi 5 mounted behind it</text>
+    <text x="456" y="138" class="lbl">Relay box</text><text x="456" y="154" class="sm">12 V side</text>
+    <text x="10" y="98" class="lbl">Electric lock</text><text x="10" y="114" class="sm">inside, at the back</text>
+    <text x="470" y="414" class="lbl">One plug</text>
+   </svg>
+   <figcaption style="color:#c6d6e8">The finished locker. Wires stay inside or behind the cabinet; members only ever see the screen and the drawers.</figcaption>
+  </figure>
+ </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+ <a href="#parts">Parts</a><a href="#how">How it works</a><a href="#step1">1 Plan</a><a href="#step2">2 Locks</a><a href="#step3">3 Screen and box</a><a href="#step4">4 Wiring</a><a href="#step5">5 Software</a><a href="#step6">6 Test</a>
+</nav>
+
+<section class="band" id="parts">
+ <div class="wrap">
+  <h2>What goes where</h2>
+  <p>The full list with prices is in <a href="https://github.com/CapitalRocket06/HF-Equipment-Locker/blob/claude/sweet-dirac-gd2vxh/docs/shopping-list.md">the shopping list</a>. This table says where each part ends up.</p>
+  <table class="stack">
+   <thead><tr><th>Part</th><th>Qty</th><th>Where it goes</th></tr></thead>
+   <tbody>
+    <tr><td>Raspberry Pi 5 + Touch Display 2 + case</td><td class="n">1</td><td>On top of the cabinet, toward the back.</td></tr>
+    <tr><td>27 W USB-C supply</td><td class="n">1</td><td>Powers the Pi only. Plugs into the power strip.</td></tr>
+    <tr><td>12 V fail-secure drawer lock</td><td class="n">5</td><td>Inside back wall, one behind each drawer.</td></tr>
+    <tr><td>Steel L-bracket (strike)</td><td class="n">5</td><td>On the back of each drawer, where the lock's bolt catches it.</td></tr>
+    <tr><td>8-channel relay board</td><td class="n">1</td><td>In the project box on the right side of the cabinet.</td></tr>
+    <tr><td>12 V supply, fuse, barrel adapter</td><td class="n">1 each</td><td>Feeds the relay box. The fuse sits right after the adapter.</td></tr>
+    <tr><td>1N4007 diode</td><td class="n">5</td><td>Across the two wires of each lock, at the lock.</td></tr>
+    <tr><td>Power strip with switch</td><td class="n">1</td><td>Behind the cabinet. The only cord that goes to the wall.</td></tr>
+   </tbody>
+  </table>
+ </div>
+</section>
+
+<section class="band alt" id="how">
+ <div class="wrap step">
+  <figure>
+   <svg viewBox="0 0 600 190" role="img" aria-label="Signal path: a member enters a PIN on the screen, the app on the Pi asks the lock server to open a drawer, the lock server switches one relay, and the relay sends 12 volts to that drawer's lock for 5 seconds.">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="currentColor"/></marker></defs>
+    <g style="color:var(--blue)">
+     <g class="ln" fill="none">
+      <rect x="10" y="50" width="110" height="64" rx="10"/><rect x="160" y="50" width="120" height="64" rx="10"/>
+      <rect x="320" y="50" width="110" height="64" rx="10"/><rect x="470" y="50" width="120" height="64" rx="10"/>
+     </g>
+     <g stroke="currentColor" stroke-width="2" marker-end="url(#ar)"><line x1="122" y1="82" x2="156" y2="82"/><line x1="282" y1="82" x2="316" y2="82"/><line x1="432" y1="82" x2="466" y2="82"/></g>
+    </g>
+    <text x="65" y="80" text-anchor="middle" class="lbl">Touchscreen</text><text x="65" y="98" text-anchor="middle" class="sm">PIN, pick items</text>
+    <text x="220" y="80" text-anchor="middle" class="lbl">Lock server</text><text x="220" y="98" text-anchor="middle" class="sm">lock_server.py</text>
+    <text x="375" y="80" text-anchor="middle" class="lbl">Relay 1–5</text><text x="375" y="98" text-anchor="middle" class="sm">a switch</text>
+    <text x="530" y="80" text-anchor="middle" class="lbl">Drawer lock</text><text x="530" y="98" text-anchor="middle" class="sm">opens 5 s</text>
+    <text x="139" y="140" text-anchor="middle" class="sm">"open 3"</text><text x="299" y="140" text-anchor="middle" class="sm">GPIO pin</text><text x="449" y="140" text-anchor="middle" class="sm">12 V</text>
+    <text x="300" y="30" text-anchor="middle" class="sm">Everything left of the relay runs on the Pi's power. Everything right of it runs on 12 V.</text>
+   </svg>
+   <figcaption>One relay per drawer. The relay is the only thing that touches both the Pi and the 12 V lock circuit.</figcaption>
+  </figure>
+  <div>
+   <h2 style="margin-top:0">How it works</h2>
+   <p>A member logs in with their PIN and picks what they're taking. The app tells the small lock server on the Pi which drawers to open. The server turns on that drawer's relay for 5 seconds, which sends 12 V to the lock. The bolt pulls back, the member opens the drawer, and when the power stops the bolt springs back out.</p>
+   <p>The locks are <strong>fail-secure</strong>: with no power, they stay locked. A power cut keeps everything shut, so each lock's key override is the backup.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="step1">
+ <div class="wrap step">
+  <figure>
+   <svg viewBox="0 0 560 400" role="img" aria-label="Side cutaway of the cabinet: each drawer slides forward on its slides. A gap between the drawer backs and the cabinet's back wall holds the locks. Measure that gap with the drawer closed.">
+    <rect x="60" y="30" width="400" height="330" class="ln"/>
+    <text x="60" y="22" class="sm">Front</text><text x="460" y="22" text-anchor="end" class="sm">Back wall</text>
+    <g class="st">
+     <rect x="64" y="44" width="330" height="48"/><rect x="64" y="100" width="330" height="48"/><rect x="64" y="156" width="330" height="48"/>
+     <rect x="64" y="212" width="330" height="62"/><rect x="64" y="282" width="330" height="70"/>
+    </g>
+    <g class="thin"><line x1="64" y1="94" x2="456" y2="94"/><line x1="64" y1="150" x2="456" y2="150"/><line x1="64" y1="206" x2="456" y2="206"/><line x1="64" y1="276" x2="456" y2="276"/></g>
+    <rect x="394" y="30" width="62" height="330" fill="var(--gold)" opacity=".22"/>
+    <g class="ln"><path d="M394 380 V 368"/><path d="M456 380 V 368"/><path d="M394 374 H 456"/></g>
+    <text x="425" y="396" text-anchor="middle" class="lbl">Gap</text>
+    <g fill="var(--ink)" font-family="Anton,Impact,sans-serif" font-size="16"><text x="76" y="74">1</text><text x="76" y="130">2</text><text x="76" y="186">3</text><text x="76" y="249">4</text><text x="76" y="323">5</text></g>
+    <g class="lead"><path d="M425 120 H 500"/></g><circle cx="425" cy="120" r="3" class="dot"/>
+    <text x="504" y="116" class="lbl">Locks</text><text x="504" y="132" class="sm">go here</text>
+   </svg>
+   <figcaption>Side view with the cabinet's side panel removed. The drawer slides fill the sides, so the locks can't go there. The shaded strip behind the drawers is where the locks go. Drawer heights are approximate.</figcaption>
+  </figure>
+  <div>
+   <span class="num">1</span>
+   <h2>Plan and measure</h2>
+   <ol class="do">
+    <li>Empty the cabinet. Pull each drawer all the way out and use the slide's release lever to remove it. Number the drawers 1–5 from the top with tape.</li>
+    <li>Do the fridge magnet test on the top and right side. This decides whether a magnetic screen mount will work.</li>
+    <li>Measure the <strong>gap</strong> between the back of a closed drawer and the back wall. The lock plus its bracket must fit in that gap. Most small 12 V cabinet locks need about 25–35 mm.</li>
+    <li>Measure each drawer's height. Mark on the back wall, with a pencil, the height of the middle of each drawer's back panel. Each lock goes on that line.</li>
+    <li>Pick a spot near the top of the back wall, on the right, for a cable hole. All five lock cables leave through it to the relay box.</li>
+   </ol>
+   <div class="note">If the gap is too small for any lock you can find, mount the locks under the drawer above instead, catching a bracket on the drawer's top edge. The wiring stays the same.</div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="step2">
+ <div class="wrap step">
+  <figure>
+   <svg viewBox="0 0 640 360" role="img" aria-label="Close-up cutaway of one lock: the lock is screwed to the back wall on a small shelf bracket with its bolt pointing up. An L-bracket screwed to the back of the drawer has a tab with a slot that drops over the bolt. When locked, the bolt sits in the slot so the drawer cannot slide forward.">
+    <rect x="440" y="20" width="22" height="320" class="st2"/>
+    <text x="451" y="14" text-anchor="middle" class="sm">Back wall</text>
+    <rect x="60" y="60" width="240" height="210" class="st"/>
+    <rect x="292" y="60" width="10" height="210" class="st2"/>
+    <text x="180" y="170" text-anchor="middle" class="lbl">Drawer</text>
+    <path d="M90 300 H 30" class="ln"/><path d="M40 292 L30 300 L40 308" class="ln"/>
+    <text x="34" y="324" class="sm">pulls forward</text>
+    <!-- L bracket on drawer back -->
+    <path d="M302 120 H 316 V 176 H 410 V 188 H 304 Z" class="gold"/>
+    <rect x="356" y="176" width="22" height="12" fill="var(--bg)" stroke="#0b2b4c" stroke-width="1.2"/>
+    <!-- lock and shelf -->
+    <path d="M440 250 H 350 V 238 H 440 Z" class="st2"/>
+    <rect x="344" y="200" width="88" height="38" rx="3" class="lock"/>
+    <path d="M360 200 V 182 H 374 L 380 188 V 200 Z" class="bolt"/>
+    <text x="388" y="224" text-anchor="middle" fill="#fff" font-size="11" font-family="Inter,sans-serif" font-weight="600">12 V lock</text>
+    <path d="M432 220 C 450 220, 452 210, 454 196" class="wsig" style="stroke:var(--red)"/>
+    <!-- labels -->
+    <g class="lead"><path d="M330 150 H 436"/><path d="M466 150 H 480"/><path d="M368 186 V 100 H 436"/><path d="M466 100 H 480"/><path d="M395 256 V 310 H 436"/><path d="M466 310 H 480"/></g>
+    <g class="dot"><circle cx="330" cy="150" r="3"/><circle cx="368" cy="186" r="3"/><circle cx="395" cy="256" r="3"/></g>
+    <text x="486" y="96" class="lbl">Bolt in slot</text><text x="486" y="112" class="sm">angled face to the front</text>
+    <text x="486" y="146" class="lbl">L-bracket</text><text x="486" y="162" class="sm">on drawer back</text>
+    <text x="486" y="306" class="lbl">Shelf bracket</text><text x="486" y="322" class="sm">screwed to the wall</text>
+   </svg>
+   <figcaption>One lock, close up. The bolt points <strong>up</strong> into a slot in the drawer's bracket, so the bolt is across the direction the drawer slides.</figcaption>
+  </figure>
+  <div>
+   <span class="num">2</span>
+   <h2>Mount the locks and brackets</h2>
+   <ol class="do">
+    <li>Screw a small shelf bracket to the back wall on each pencil line, using self-drilling sheet-metal screws or rivet nuts. Check first that nothing on the other side of the wall gets in the way.</li>
+    <li>Fix a lock to each shelf with its bolt pointing up. Turn the bolt's angled face toward the front of the cabinet, so closing the drawer pushes the bolt down and it latches by itself.</li>
+    <li>Drill or file a slot in the horizontal tab of each L-bracket, a little bigger than the bolt.</li>
+    <li>Put a drawer back in. Hold its L-bracket against the drawer's back panel so the slot sits right over the bolt, mark the holes, then bolt the bracket on.</li>
+    <li>Slide the drawer shut. It should click as the bolt drops into the slot. Pull: it should not open. Push the bolt down by hand (or use the key override) and it should open.</li>
+    <li>Repeat for drawers 2–5. Then drill the cable hole you picked in step 1 with the step bit and fit a grommet.</li>
+   </ol>
+   <div class="note warn">Check that a closing drawer can't hit the lock body. If its back panel touches the lock, move the lock lower or use a shorter bracket.</div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="step3">
+ <div class="wrap step">
+  <figure>
+   <svg viewBox="0 0 560 380" role="img" aria-label="Rear view of the cabinet's back wall: five locks stacked down the inside, each with a two-wire cable running up a cable channel to one grommet near the top right, then out to the relay box on the right side. The screen cable from the Pi on top runs down the back to the same box.">
+    <rect x="80" y="50" width="320" height="300" class="st"/>
+    <text x="240" y="40" text-anchor="middle" class="sm">Inside of the back wall, seen from the front with drawers out</text>
+    <g class="lock">
+     <rect x="200" y="82" width="70" height="22" rx="3"/><rect x="200" y="140" width="70" height="22" rx="3"/><rect x="200" y="198" width="70" height="22" rx="3"/>
+     <rect x="200" y="260" width="70" height="22" rx="3"/><rect x="200" y="318" width="70" height="22" rx="3"/>
+    </g>
+    <g fill="#fff" font-family="Anton,Impact,sans-serif" font-size="13" text-anchor="middle"><text x="235" y="98">1</text><text x="235" y="156">2</text><text x="235" y="214">3</text><text x="235" y="276">4</text><text x="235" y="334">5</text></g>
+    <g class="w12"><path d="M270 93 H 350 V 70"/><path d="M270 151 H 356 V 70"/><path d="M270 209 H 362 V 70"/><path d="M270 271 H 368 V 70"/><path d="M270 329 H 374 V 70"/></g>
+    <rect x="344" y="80" width="36" height="262" fill="none" stroke="var(--muted)" stroke-dasharray="4 3"/>
+    <circle cx="362" cy="66" r="12" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>
+    <path d="M362 66 C 400 60, 430 70, 456 100" class="w12"/>
+    <rect x="456" y="96" width="70" height="110" rx="6" fill="#3a4350" stroke="var(--ink)" stroke-width="1.4"/>
+    <text x="491" y="146" text-anchor="middle" fill="#fff" font-size="12" font-family="Inter,sans-serif" font-weight="600">Relay</text>
+    <text x="491" y="162" text-anchor="middle" fill="#fff" font-size="12" font-family="Inter,sans-serif" font-weight="600">box</text>
+    <path d="M491 20 V 96" class="wsig"/><text x="498" y="34" class="sm">from Pi</text>
+    <path d="M491 206 V 290" class="wgnd"/><text x="498" y="290" class="sm">12 V in</text>
+    <g class="lead"><path d="M374 70 L 420 30"/></g><text x="424" y="28" class="lbl">Grommet</text>
+    <text x="300" y="368" text-anchor="middle" class="sm">Cable channel clipped to the wall, clear of every drawer</text>
+   </svg>
+   <figcaption>Cable routing. All five lock cables run up one channel and leave through a single grommeted hole to the relay box.</figcaption>
+  </figure>
+  <div>
+   <span class="num">3</span>
+   <h2>Mount the screen and the relay box</h2>
+   <ol class="do">
+    <li>Assemble the Pi 5, active cooler and Touch Display 2 in their case. Connect the display's ribbon cable as the case instructions show.</li>
+    <li>Fix the screen to the top of the cabinet, toward the back and tilted toward the user. Use the magnetic mount if the magnet test passed; otherwise use VHB tape or two screws into the top.</li>
+    <li>Fix the project box to the right side of the cabinet, near the top, next to the cable hole. Screw the relay board inside it on stand-offs.</li>
+    <li>Run a two-wire cable from each lock up the back wall to the grommet. Clip the cables into a channel so no drawer can catch them. Label each cable end 1–5.</li>
+    <li>Put the power strip on the back of the cabinet, and give the wall cord enough slack for the cabinet to roll.</li>
+   </ol>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="step4">
+ <div class="wrap">
+  <span class="num">4</span>
+  <h2>Wire it up</h2>
+  <p>Do this step with <strong>everything unplugged</strong>. The drawing shows drawer 1 in full; drawers 2–5 are wired exactly the same way, each on its own relay and its own GPIO pin.</p>
+  <figure>
+   <svg viewBox="0 0 1080 520" role="img" aria-label="Wiring schematic. Pi GPIO 17, 27, 22, 23 and 24 go to relay inputs 1 to 5. Pi 3.3 volt goes to relay VCC, Pi 5 volt to JD-VCC with the jumper removed, and Pi ground to relay ground. The 12 volt supply's positive goes through a 3 amp fuse to every relay's COM terminal. Each relay's NO terminal goes to its lock's positive wire. Each lock's negative wire returns to the 12 volt supply's negative. A 1N4007 diode sits across each lock with its stripe on the positive side.">
+    <!-- Pi -->
+    <rect x="20" y="40" width="210" height="400" rx="12" fill="#1d6b3a" stroke="var(--ink)" stroke-width="1.6"/>
+    <text x="125" y="70" text-anchor="middle" fill="#fff" font-family="Anton,Impact,sans-serif" font-size="20">Raspberry Pi 5</text>
+    <text x="125" y="90" text-anchor="middle" fill="#cfe9d6" font-size="12" font-family="Inter,sans-serif">40-pin header</text>
+    <g font-family="Inter,sans-serif" font-size="13" fill="#fff" text-anchor="end">
+     <text x="190" y="134">3.3 V · pin 1</text><text x="190" y="164">5 V · pin 2</text><text x="190" y="194">GND · pin 6</text>
+     <text x="190" y="244">GPIO 17 · pin 11</text><text x="190" y="274">GPIO 27 · pin 13</text><text x="190" y="304">GPIO 22 · pin 15</text>
+     <text x="190" y="334">GPIO 23 · pin 16</text><text x="190" y="364">GPIO 24 · pin 18</text>
+    </g>
+    <g fill="#f5c400"><circle cx="210" cy="130" r="5"/><circle cx="210" cy="160" r="5"/><circle cx="210" cy="190" r="5"/><circle cx="210" cy="240" r="5"/><circle cx="210" cy="270" r="5"/><circle cx="210" cy="300" r="5"/><circle cx="210" cy="330" r="5"/><circle cx="210" cy="360" r="5"/></g>
+    <rect x="70" y="400" width="110" height="26" rx="5" fill="#123" stroke="#cfe9d6"/>
+    <text x="125" y="418" text-anchor="middle" fill="#fff" font-size="12" font-family="Inter,sans-serif">USB-C · 27 W</text>
+    <!-- relay board -->
+    <rect x="360" y="40" width="250" height="400" rx="12" fill="#1f4f8a" stroke="var(--ink)" stroke-width="1.6"/>
+    <text x="485" y="70" text-anchor="middle" fill="#fff" font-family="Anton,Impact,sans-serif" font-size="20">8-ch relay board</text>
+    <text x="485" y="90" text-anchor="middle" fill="#cfe0f5" font-size="12" font-family="Inter,sans-serif">remove the JD-VCC jumper</text>
+    <g font-family="Inter,sans-serif" font-size="13" fill="#fff">
+     <text x="382" y="134">VCC</text><text x="382" y="164">JD-VCC</text><text x="382" y="194">GND</text>
+     <text x="382" y="244">IN1</text><text x="382" y="274">IN2</text><text x="382" y="304">IN3</text><text x="382" y="334">IN4</text><text x="382" y="364">IN5</text>
+    </g>
+    <g fill="#f5c400"><circle cx="370" cy="130" r="5"/><circle cx="370" cy="160" r="5"/><circle cx="370" cy="190" r="5"/><circle cx="370" cy="240" r="5"/><circle cx="370" cy="270" r="5"/><circle cx="370" cy="300" r="5"/><circle cx="370" cy="330" r="5"/><circle cx="370" cy="360" r="5"/></g>
+    <!-- relay 1 contacts -->
+    <rect x="500" y="120" width="96" height="104" rx="6" fill="#163c69" stroke="#cfe0f5"/>
+    <text x="548" y="140" text-anchor="middle" fill="#fff" font-size="12" font-family="Inter,sans-serif" font-weight="600">Relay 1</text>
+    <g font-family="Inter,sans-serif" font-size="12" fill="#fff" text-anchor="end"><text x="584" y="166">NO</text><text x="584" y="190">COM</text><text x="584" y="214">NC</text></g>
+    <g fill="#f5c400"><circle cx="600" cy="162" r="5"/><circle cx="600" cy="186" r="5"/></g><circle cx="600" cy="210" r="5" fill="#9aa"/>
+    <text x="548" y="250" text-anchor="middle" fill="#cfe0f5" font-size="12" font-family="Inter,sans-serif">Relays 2–5: same</text>
+    <text x="548" y="266" text-anchor="middle" fill="#cfe0f5" font-size="12" font-family="Inter,sans-serif">NC is not used</text>
+    <!-- Pi to relay wires -->
+    <path d="M215 130 H 365" class="w5" style="stroke:#e08a00"/>
+    <path d="M215 160 H 365" class="w12"/>
+    <path d="M215 190 H 365" class="wgnd"/>
+    <g class="wsig"><path d="M215 240 H 365"/><path d="M215 270 H 365"/><path d="M215 300 H 365"/><path d="M215 330 H 365"/><path d="M215 360 H 365"/></g>
+    <!-- 12V supply + fuse -->
+    <rect x="690" y="410" width="140" height="70" rx="8" fill="#2b2f36" stroke="var(--ink)" stroke-width="1.6"/>
+    <text x="760" y="440" text-anchor="middle" fill="#fff" font-family="Anton,Impact,sans-serif" font-size="17">12 V supply</text>
+    <text x="760" y="460" text-anchor="middle" fill="#ccc" font-size="12" font-family="Inter,sans-serif">3–5 A</text>
+    <text x="704" y="404" class="lbl" fill="var(--red)" style="fill:var(--red)">+</text><text x="806" y="404" class="lbl">−</text>
+    <!-- + path through fuse to COM -->
+    <path d="M712 410 V 330 H 680" class="w12"/>
+    <rect x="644" y="320" width="36" height="20" rx="4" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.6"/>
+    <text x="662" y="334" text-anchor="middle" class="sm" style="font-size:11px">3 A</text>
+    <text x="662" y="362" text-anchor="middle" class="sm">fuse</text>
+    <path d="M644 330 H 630 V 186 H 605" class="w12"/>
+    <path d="M630 250 H 660" class="w12" stroke-dasharray="4 3"/><text x="664" y="254" class="sm">to COM of relays 2–5</text>
+    <!-- NO to lock + -->
+    <path d="M605 162 H 860 V 180" class="w12"/>
+    <!-- lock -->
+    <rect x="830" y="180" width="110" height="70" rx="6" class="lock"/>
+    <text x="885" y="212" text-anchor="middle" fill="#fff" font-family="Anton,Impact,sans-serif" font-size="16">Lock 1</text>
+    <text x="885" y="232" text-anchor="middle" fill="#ccc" font-size="11" font-family="Inter,sans-serif">red +   black −</text>
+    <!-- lock - back to supply - -->
+    <path d="M910 250 V 380 H 808 V 410" class="wgnd"/>
+    <path d="M910 330 H 860" class="wgnd" stroke-dasharray="4 3"/><text x="854" y="334" text-anchor="end" class="sm">from locks 2–5 −</text>
+    <!-- diode -->
+    <path d="M860 130 H 1000 V 300 H 910" class="thin" style="stroke:var(--ink);stroke-width:1.4"/>
+    <path d="M860 130 V 162" class="thin" style="stroke:var(--ink);stroke-width:1.4"/>
+    <g transform="translate(1000 215) rotate(90)"><rect x="-22" y="-8" width="44" height="16" rx="3" fill="#2b2f36"/><rect x="-22" y="-8" width="7" height="16" fill="#ddd"/></g>
+    <text x="1012" y="200" class="sm">1N4007</text><text x="1012" y="216" class="sm">stripe to +</text>
+    <!-- legend -->
+    <g font-family="Inter,sans-serif" font-size="12" fill="var(--ink)">
+     <path d="M20 480 H 50" class="w12"/><text x="56" y="484">12 V + / 5 V</text>
+     <path d="M160 480 H 190" class="wgnd"/><text x="196" y="484">ground / −</text>
+     <path d="M290 480 H 320" class="wsig"/><text x="326" y="484">signal</text>
+     <path d="M400 480 H 430" class="w5"/><text x="436" y="484">3.3 V</text>
+    </g>
+   </svg>
+   <figcaption>Full schematic. Pin numbers are the physical positions on the 40-pin header. Pin 1 has a square solder pad underneath; check against a printed pinout before you connect anything.</figcaption>
+  </figure>
+
+  <div class="step" style="margin-top:28px">
+   <div>
+    <h3>Pi to relay board (jumper wires)</h3>
+    <table class="stack">
+     <thead><tr><th>Pi pin</th><th>Relay board</th><th>For</th></tr></thead>
+     <tbody>
+      <tr><td class="p">Pin 1 (3.3 V)</td><td>VCC</td><td>Signal side, so the Pi's 3.3 V signals switch it cleanly</td></tr>
+      <tr><td class="p">Pin 2 (5 V)</td><td>JD-VCC</td><td>Relay coils (take the jumper off first)</td></tr>
+      <tr><td class="p">Pin 6 (GND)</td><td>GND</td><td>Common ground for both</td></tr>
+      <tr><td class="p">Pin 11 (GPIO 17)</td><td>IN1</td><td>Drawer 1</td></tr>
+      <tr><td class="p">Pin 13 (GPIO 27)</td><td>IN2</td><td>Drawer 2</td></tr>
+      <tr><td class="p">Pin 15 (GPIO 22)</td><td>IN3</td><td>Drawer 3</td></tr>
+      <tr><td class="p">Pin 16 (GPIO 23)</td><td>IN4</td><td>Drawer 4</td></tr>
+      <tr><td class="p">Pin 18 (GPIO 24)</td><td>IN5</td><td>Drawer 5</td></tr>
+     </tbody>
+    </table>
+    <p style="font-size:14px;color:var(--muted)">These pins match <code>DRAWER_PINS</code> in <code>pi/lock_server.py</code>. If your board has no JD-VCC jumper, connect VCC to pin 2 (5 V) instead and check the board says it accepts 3.3 V inputs.</p>
+   </div>
+   <div>
+    <h3>12 V side (one set per drawer)</h3>
+    <ol class="do">
+     <li>12 V supply <strong>+</strong> → barrel adapter → <strong>3 A fuse</strong> → a lever connector. From there, one short red wire to the <strong>COM</strong> terminal of each relay 1–5.</li>
+     <li>Each relay's <strong>NO</strong> (normally open) terminal → that drawer's lock <strong>red (+)</strong> wire.</li>
+     <li>Each lock's <strong>black (−)</strong> wire → a second lever connector → 12 V supply <strong>−</strong>.</li>
+     <li>At each lock, put a <strong>1N4007 diode</strong> across its two wires: the end with the <strong>stripe on +</strong>, the other end on −. Backwards, it shorts the supply and blows the fuse.</li>
+     <li>Leave every <strong>NC</strong> terminal empty.</li>
+    </ol>
+    <div class="note warn">Never connect the 12 V supply to the Pi or to the relay board's VCC, JD-VCC or GND pins. The Pi gets power only from its own USB-C supply.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="step5">
+ <div class="wrap step">
+  <div>
+   <span class="num">5</span>
+   <h2>Set up the software</h2>
+   <ol class="do">
+    <li>On your Mac, use <strong>Raspberry Pi Imager</strong> to put <em>Raspberry Pi OS (64-bit, with desktop)</em> on the microSD card. In its settings, set the username to <code>pi</code>, and add your Wi-Fi.</li>
+    <li>Put the card in the Pi, plug in a USB keyboard, and power it up. Open a terminal and copy the project onto it.</li>
+    <li>Start the lock server and leave it running.</li>
+    <li>Open the locker in Chromium, log in to <strong>Admin</strong>, and set <strong>Settings → Lock controller URL</strong> to <code>http://127.0.0.1:8765</code>. Change the admin PIN from 9999.</li>
+    <li>Set up Google Sheets sync as the README describes, then add your real members, drawers and items.</li>
+    <li>Make the lock server and the kiosk start on boot (commands on the right), then reboot.</li>
+   </ol>
+  </div>
+  <div>
+   <h3>Copy the project</h3>
+<pre>cd ~
+git clone https://github.com/CapitalRocket06/HF-Equipment-Locker.git</pre>
+   <h3>Test the lock server</h3>
+<pre>python3 ~/HF-Equipment-Locker/pi/lock_server.py</pre>
+   <h3>Start on boot</h3>
+   <p style="font-size:15px">Add these two lines to <code>~/.config/labwc/autostart</code>:</p>
+<pre>python3 /home/pi/HF-Equipment-Locker/pi/lock_server.py &amp;
+chromium --kiosk --noerrdialogs --disable-infobars "file:///home/pi/HF-Equipment-Locker/index.html?kiosk&amp;hidecursor" &amp;</pre>
+   <p style="font-size:14px;color:var(--muted)">On older OS versions the browser may be called <code>chromium-browser</code>.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="step6">
+ <div class="wrap step">
+  <div>
+   <span class="num">6</span>
+   <h2>Test before you load it</h2>
+   <p>Tick each check as you go. Your ticks are saved in this browser only. <span class="prog" id="prog"></span></p>
+   <div class="note">Test with the cabinet empty, and with the drawers' key overrides handy, in case a lock won't open.</div>
+  </div>
+  <ul class="checks" id="checks"></ul>
+ </div>
+</section>
+
+<footer class="band" style="font-size:14px;color:var(--muted)">
+ <div class="wrap">Drawings are diagrams, not to scale. Check your locks' and relay board's own instructions; if they differ from this guide, follow theirs. Part of the HF Equipment Locker project.</div>
+</footer>
+
+<script>
+{
+ const items=[
+  'With 12 V unplugged, a multimeter shows no short between 12 V + and − at the lever connectors.',
+  'Pi boots to the locker screen in kiosk mode by itself after a reboot.',
+  'Admin → Drawers → Test on drawer 1: relay 1 clicks and lock 1 opens, then relocks after about 5 seconds.',
+  'Same test on drawers 2, 3, 4 and 5. Each opens only its own drawer.',
+  'Every drawer latches by itself when pushed shut, and cannot be pulled open while locked.',
+  'Log in as a member, remove an item: the right drawer opens and the count goes down.',
+  'Pull the 12 V plug: all drawers stay locked. Each key override still opens its drawer.',
+  'Unplug the Pi mid-use and plug it back in: it comes back to the locker screen and no data is lost.',
+  'Google Sheet shows the test transactions and the Inventory tab.',
+  'All wires are clipped clear of the slides; every drawer opens fully without touching a cable.'
+ ];
+ const KEY='hf-build-guide-checks';let done={};
+ try{done=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){done={}}
+ const ul=document.getElementById('checks'),prog=document.getElementById('prog');
+ ul.innerHTML=items.map((t,i)=>`<li><label><input type="checkbox" id="c${i}" ${done[i]?'checked':''}><span>${t}</span></label></li>`).join('');
+ const upd=()=>{const n=items.filter((_,i)=>done[i]).length;prog.textContent=`${n} of ${items.length} done.`};
+ ul.addEventListener('change',e=>{const i=+e.target.id.slice(1);done[i]=e.target.checked;try{localStorage.setItem(KEY,JSON.stringify(done))}catch(_){};upd()});
+ upd();
+}
+</script>
+</body>
+</html>

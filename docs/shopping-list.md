@@ -2,6 +2,8 @@
 
 For the station's **Kobalt 5-drawer rolling tool cabinet** (stainless front, keyed central lock, on casters). For a different drawer count, change the quantities marked *per drawer*.
 
+Step-by-step drawings for putting it all together are in [build-guide.html](build-guide.html).
+
 Prices are rough US estimates to help with budgeting. Check current prices before buying.
 
 ## 1. Computer and screen
