@@ -38,9 +38,9 @@
   const COLORS = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#14b8a6', '#3b82f6', '#a78bfa', '#ec4899', '#94a3b8'];
 
   const MODES = {
-    REMOVE: { label: 'Remove', verb: 'Take', past: 'Removed', cls: 'amber', sub: 'Take items out of a drawer', ic: 'out',
+    REMOVE: { label: 'Remove', verb: 'Take', past: 'Removed', cls: 'remove', sub: 'Take items out of a drawer', ic: 'out',
       reasons: ['Training', 'Call / Incident', 'Maintenance', 'Other'] },
-    RESTOCK: { label: 'Restock', verb: 'Add', past: 'Restocked', cls: 'blue', sub: 'Add new stock to a drawer', ic: 'plus',
+    RESTOCK: { label: 'Restock', verb: 'Add', past: 'Restocked', cls: 'restock', sub: 'Add new stock to a drawer', ic: 'plus',
       reasons: ['New delivery', 'Transfer in', 'Count correction'] },
   };
 
@@ -73,17 +73,25 @@
   const shortTime = (iso) => new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
   // ---------- shared chrome ----------
-  function header(title, right = '', left = '') {
+  // Badge: a gold-ringed Star of Life. If img/logo.png exists next to index.html, that image is shown instead.
+  let logoOk = false;
+  const STAR = `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19.5" fill="#f5c400"/><circle cx="20" cy="20" r="16" fill="#0b2b4c"/>
+    <circle cx="20" cy="20" r="14" fill="#3a9bdc"/><g fill="#fff">${[0, 60, 120].map((a) => `<rect x="17.4" y="8.5" width="5.2" height="23" rx=".8" transform="rotate(${a} 20 20)"/>`).join('')}</g>
+    <path d="M20 13v14M18.2 16.5c2.4-1.6 4.2.6 1.8 2s-.6 3.6 1.8 2" fill="none" stroke="#0b2b4c" stroke-width="1.3" stroke-linecap="round"/></svg>`;
+  const badge = (size) => `<span class="badge" style="width:${size}px;height:${size}px">${logoOk ? '<img src="img/logo.png" alt="">' : STAR}</span>`;
+  const ecg = (cls = '') => `<svg class="ecg ${cls}" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40H170l12-26 14 40 14-52 14 46 10-8H400"/></svg>`;
+
+  function header(title, right = '') {
+    const s = st().settings;
     return `<header class="bar">
-      <div class="bar-left">${left || `<span class="brand">${icon('box', 18)} ${esc(st().settings.stationName)}</span>`}</div>
-      <div class="bar-title">${title}</div>
+      <div class="brand">${badge(38)}<div class="brand-text"><b>${esc(s.orgName)}</b><small>${esc(s.stationName)}</small></div></div>
+      <nav class="bar-title"><span class="nav-active">${title}</span></nav>
       <div class="bar-right">${right}</div>
     </header>`;
   }
-  const backBtn = (act, label) => `<button class="btn ghost sm" data-act="${act}">${icon('back', 18)} ${label}</button>`;
   const timerEl = () => `<span class="timer" id="idle" title="Auto-logout"></span>`;
   const memberRight = () => `<span class="who">${icon('user', 18)}<span>${esc(session.member.name)}</span></span>
-      ${timerEl()}<button class="btn sm" data-act="logout">Log out</button>`;
+      ${timerEl()}<button class="btn primary sm" data-act="logout">Log out</button>`;
 
   // ---------- home / PIN ----------
   function renderHome() {
@@ -92,9 +100,10 @@
     const low = s.items.filter(isLow).length;
     setScreen('home', `
     <div class="home">
-      <section class="home-left">
-        <div class="brandmark">${icon('box', 34)}</div>
-        <h1>${esc(s.settings.stationName)}</h1>
+      <section class="home-left hero">
+        ${ecg('hero-ecg')}
+        <div class="hero-brand">${badge(52)}<div class="brand-text"><b>${esc(s.settings.orgName)}</b><small>${esc(s.settings.orgTagline)}</small></div></div>
+        <h1 class="display">${esc(s.settings.stationName)}</h1>
         <div class="clock" id="clock">${clockText()}</div>
         <div class="date" id="date">${dateText()}</div>
         <div class="home-meta">
@@ -120,7 +129,7 @@
         <button data-act="pin-key" data-k="0">0</button>
         <button class="kp-fn" data-act="pin-back" aria-label="Backspace">⌫</button>
       </div>
-      <button class="btn ${adm ? 'amber' : 'primary'} big block" data-act="pin-enter">Enter</button>
+      <button class="btn ${adm ? 'navy' : 'primary'} big block" data-act="pin-enter">Enter</button>
       <button class="link-btn" data-act="pin-mode">${adm ? 'Cancel, back to member login' : 'Admin access'}</button>`;
     updateDots();
   }
@@ -169,7 +178,8 @@
     const recent = st().log.filter((e) => e.memberId === session.member.id).slice(-6).reverse();
     const tile = (mode) => {
       const M = MODES[mode];
-      return `<button class="tile ${M.cls}" data-act="mode" data-mode="${mode}">${icon(M.ic, 48)}<span>${M.label}</span><small>${M.sub}</small></button>`;
+      return `<button class="tile ${M.cls}" data-act="mode" data-mode="${mode}">
+        <span class="tile-ic">${icon(M.ic, 34)}</span><span class="display tile-title">${M.label}</span><small>${M.sub}</small>${ecg('tile-ecg')}</button>`;
     };
     setScreen('menu', header('Main menu', memberRight()) + `
     <main class="menu">
@@ -177,7 +187,7 @@
       <aside class="panel recent-panel">
         <h3>Your recent activity</h3>
         <div class="recent-list">${recent.length
-          ? recent.map((e) => `<div class="recent-line"><span class="pill ${e.action === 'REMOVE' ? 'amber' : 'blue'}">${e.action === 'REMOVE' ? '−' : '+'}${e.qty}</span>
+          ? recent.map((e) => `<div class="recent-line"><span class="pill ${e.action === 'REMOVE' ? 'remove' : 'restock'}">${e.action === 'REMOVE' ? '−' : '+'}${e.qty}</span>
               <span class="rl-name">${esc(e.itemName)}<small>${esc(shortTime(e.ts))}</small></span></div>`).join('')
           : '<div class="empty">No activity yet</div>'}</div>
       </aside>
@@ -188,9 +198,9 @@
   function renderSelect(mode) {
     const M = MODES[mode];
     Object.assign(session, { mode, cart: {}, reason: null, cat: 'all', search: '' });
-    setScreen('select', header(`${M.label} items`, memberRight(), backBtn('menu', 'Menu')) + `
+    setScreen('select', header(`${M.label} items`, memberRight()) + `
+    <div class="subnav mode-${M.cls}"><button class="subnav-back" data-act="menu">${icon('back', 18)} Menu</button><nav class="tabs" id="cats"></nav></div>
     <main class="select mode-${M.cls}">
-      <nav class="cats" id="cats"></nav>
       <section class="items">
         <div class="search-row"><input id="search" type="text" placeholder="Search items…" autocomplete="off" spellcheck="false"></div>
         <div class="item-list kb-pad" id="item-list"></div>
@@ -206,7 +216,7 @@
   function renderCats() {
     const cats = [{ id: 'all', name: 'All items', color: '#64748b' }];
     cats.push(...st().categories);
-    $('#cats').innerHTML = cats.map((c) => `<button class="cat-btn ${session.cat === c.id && !session.search ? 'on' : ''}" data-act="cat" data-id="${c.id}">
+    $('#cats').innerHTML = cats.map((c) => `<button class="tab ${session.cat === c.id && !session.search ? 'on' : ''}" data-act="cat" data-id="${c.id}">
         <span class="dot" style="background:${c.color}"></span><span class="cat-name">${esc(c.name)}</span></button>`).join('');
   }
 
@@ -303,9 +313,10 @@
     <main class="unlock mode-${M.cls}">
       <div class="drawer-visual">
         <div class="dv-label">Drawer</div>
-        <div class="dv-num">${d ? d.number : '?'}</div>
+        <div class="dv-num display">${d ? d.number : '?'}</div>
         <div class="dv-name">${esc(d?.name || 'Unassigned')}</div>
         <div class="dv-status pending" id="lock-status">${icon('lock', 16)} Unlocking…</div>
+        ${ecg('dv-ecg')}
       </div>
       <div class="unlock-body">
         <div class="progress">${groups.map((_, i) => `<i class="${i < idx ? 'done' : i === idx ? 'cur' : ''}"></i>`).join('')}</div>
@@ -346,7 +357,7 @@
     <main class="done">
       <div class="done-check ${done.length ? '' : 'warn'}">${icon(done.length ? 'check' : 'alert', 60)}</div>
       <div class="done-body">
-        <h2>${done.length ? `${M.past} ${plural(total, 'item')}` : 'Nothing was recorded'}</h2>
+        <h2 class="display">${done.length ? `${M.past} ${plural(total, 'item')}` : 'Nothing was recorded'}</h2>
         <ul class="done-list">${done.map((e) => `<li><b>${e.qty}×</b> ${esc(e.itemName)} <span class="muted">· Drawer ${e.drawer} · ${e.qtyAfter} now in drawer</span></li>`).join('')}</ul>
         ${skipped.length ? `<div class="muted skipped">Skipped: ${skipped.map((l) => esc(l.item.name)).join(', ')}</div>` : ''}
         <div class="sync-note">${icon('cloud', 16)} ${Sync.configured() ? 'Saved. Sending to Google Sheets.' : 'Saved on this locker. Google Sheets is not connected yet.'}</div>
@@ -454,11 +465,10 @@
     const s = st();
     const low = s.items.filter(isLow).length;
     const pend = Sync.configured() ? Sync.pending().length : 0;
-    const badge = { inventory: low ? `<em class="nb warn">${low}</em>` : '', activity: pend ? `<em class="nb">${pend}</em>` : '' };
-    setScreen('admin', header('Admin', `${timerEl()}<button class="btn sm" data-act="admin-exit">Exit admin</button>`,
-      `<span class="brand adm">${icon('lock', 18)} Admin mode</span>`) + `
+    const counts = { inventory: low ? `<em class="nb warn">${low}</em>` : '', activity: pend ? `<em class="nb">${pend}</em>` : '' };
+    setScreen('admin', header(`${icon('lock', 17)} Admin`, `${timerEl()}<button class="btn primary sm" data-act="admin-exit">Exit admin</button>`) + `
+    <div class="subnav"><nav class="tabs">${TABS.map(([k, l]) => `<button class="tab ${adminTab === k ? 'on' : ''}" data-act="admin-tab" data-tab="${k}">${l}${counts[k] || ''}</button>`).join('')}</nav></div>
     <main class="admin">
-      <nav class="admin-nav">${TABS.map(([k, l]) => `<button class="nav-btn ${adminTab === k ? 'on' : ''}" data-act="admin-tab" data-tab="${k}">${l}${badge[k] || ''}</button>`).join('')}</nav>
       <section class="admin-body kb-pad" id="admin-body">${ADMIN[adminTab]()}</section>
     </main>`);
     $('#admin-body').scrollTop = prev;
@@ -539,7 +549,7 @@
         ${rows.map((e) => `<tr>
           <td class="muted nowrap">${esc(shortTime(e.ts))}</td>
           <td>${esc(e.memberName)}</td>
-          <td><span class="pill ${{ REMOVE: 'amber', RESTOCK: 'blue' }[e.action] || ''}">${esc(e.action)}</span></td>
+          <td><span class="pill ${{ REMOVE: 'remove', RESTOCK: 'restock' }[e.action] || ''}">${esc(e.action)}</span></td>
           <td>${esc(e.itemName)}<small>D${esc(e.drawer)}${e.reason ? ` · ${esc(e.reason)}` : ''}</small></td>
           <td class="num"><b>${e.action === 'ADJUST' && e.qty > 0 ? '+' : ''}${e.qty}</b></td>
           <td class="num muted">${e.qtyAfter}</td>
@@ -564,7 +574,9 @@
   const SETTINGS_FIELDS = () => {
     const s = st().settings;
     return [
-      { key: 'stationName', label: 'Locker name', value: s.stationName, wide: true, max: 40 },
+      { key: 'orgName', label: 'Organization', value: s.orgName, max: 40 },
+      { key: 'stationName', label: 'Locker name', value: s.stationName, max: 40 },
+      { key: 'orgTagline', label: 'Tagline (home screen)', value: s.orgTagline, wide: true, max: 60 },
       { key: 'adminPin', label: 'Admin PIN (4–6 digits)', type: 'pin', value: s.adminPin },
       { key: 'autoLogoutSec', label: 'Auto-logout (seconds)', type: 'num', value: s.autoLogoutSec, max: 3 },
       { type: 'section', label: 'Google Sheets (for the ETCO)' },
@@ -724,7 +736,10 @@
     else if (v.sheetsUrl && !/^https:\/\//.test(v.sheetsUrl)) err = 'The web app URL must start with https://';
     else if (v.lockUrl && !/^https?:\/\//.test(v.lockUrl)) err = 'The lock controller URL must start with http://';
     if (err) return toast(err, 'err');
-    Object.assign(s.settings, v, { stationName: v.stationName || DEFAULT_SETTINGS.stationName });
+    Object.assign(s.settings, v, {
+      stationName: v.stationName || DEFAULT_SETTINGS.stationName,
+      orgName: v.orgName || DEFAULT_SETTINGS.orgName,
+    });
     Store.save();
     syncPreviewBar();
     renderAdmin(true);
@@ -878,6 +893,9 @@
   fit();
   addEventListener('resize', fit);
   renderHome();
+  const probe = new Image();
+  probe.onload = () => { logoOk = true; if (screen === 'home') renderHome(); };
+  probe.src = 'img/logo.png';
   setInterval(tick, 1000);
   if (Sync.pending().length) Sync.soon();
 })();

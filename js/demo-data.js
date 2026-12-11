@@ -1,6 +1,8 @@
 /* Default settings and the fire/EMS sample data the demo starts with. */
 const DEFAULT_SETTINGS = {
-  stationName: 'HF Equipment Locker',
+  orgName: "Harpur's Ferry",
+  orgTagline: 'Student Volunteer Ambulance Service',
+  stationName: 'Equipment Locker',
   adminPin: '9999',
   autoLogoutSec: 60,
   sheetsUrl: '',   // Google Apps Script web app URL (see apps-script/Code.gs)

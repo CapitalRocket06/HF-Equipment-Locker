@@ -37,11 +37,19 @@ You can type PINs on the Mac keyboard. **Reset demo** in the top bar restores th
 
 The Pi's browser has no touch keyboard, so the app includes its own on-screen keyboard for text fields.
 
+## Look and branding
+
+The UI follows the Harpur's Ferry website: white pages, navy text, steel-blue buttons, underlined tabs, and the ambulance's light-blue band and yellow heartbeat line as accents. Headlines use **Anton** and body text uses **Inter**. Both fonts are bundled in `fonts/` (SIL Open Font License), so they work on the Pi without internet.
+
+- **Logo:** the header shows a stand-in Star of Life badge. To use the real logo, save it as `img/logo.png` next to `index.html`. A square PNG with a transparent background works best.
+- **Names:** the organization name, tagline and locker name can be changed under **Admin → Settings**.
+
 ## Project layout
 
 ```
 index.html            page shell (open this)
 css/style.css         all styling, sized for 800×480
+fonts/                Anton + Inter web fonts (OFL)
 js/demo-data.js       default settings + sample drawers, items, members
 js/store.js           local data store (localStorage) and transaction log
 js/sync.js            Google Sheets sync with offline queue and retry
