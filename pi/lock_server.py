@@ -26,7 +26,8 @@ except ImportError:  # not on a Pi
 HOST, PORT = "127.0.0.1", 8765
 
 # Drawer number -> BCM GPIO pin of that drawer's relay channel. Edit to match your wiring.
-DRAWER_PINS = {1: 17, 2: 27, 3: 22, 4: 23, 5: 24, 6: 25}
+# Set up for the 5-drawer Kobalt cabinet; add a line per extra drawer.
+DRAWER_PINS = {1: 17, 2: 27, 3: 22, 4: 23, 5: 24}
 UNLOCK_SECONDS = 5      # solenoids should not stay energized for long
 RELAY_ACTIVE_HIGH = False  # many relay boards switch on when the input is pulled LOW
 

@@ -24,11 +24,10 @@ const DemoData = {
 
     const drawers = [
       ['drw_1', 1, 'Hand Tools'],
-      ['drw_2', 2, 'Batteries & Chargers'],
+      ['drw_2', 2, 'Batteries & Radios'],
       ['drw_3', 3, 'PPE'],
       ['drw_4', 4, 'Lighting'],
-      ['drw_5', 5, 'Radios & Comms'],
-      ['drw_6', 6, 'Rescue & Forcible Entry'],
+      ['drw_5', 5, 'Rescue & Forcible Entry'],
     ].map(([id, number, name]) => ({ id, number, name }));
 
     // [id, name, category, drawer, qty, par, unit]
@@ -52,14 +51,14 @@ const DemoData = {
       ['itm_helmet', 'Helmet Light', 'cat_light', 'drw_4', 1, 2, 'each'],
       ['itm_headlamp', 'Headlamp', 'cat_light', 'drw_4', 4, 2, 'each'],
       ['itm_glow', 'Light Sticks', 'cat_light', 'drw_4', 24, 10, 'each'],
-      ['itm_radio', 'Portable Radio', 'cat_radio', 'drw_5', 3, 2, 'each'],
-      ['itm_mic', 'Lapel Speaker Mic', 'cat_radio', 'drw_5', 5, 2, 'each'],
-      ['itm_holster', 'Radio Holster', 'cat_radio', 'drw_5', 6, 2, 'each'],
-      ['itm_chock', 'Door Chocks', 'cat_rescue', 'drw_6', 12, 6, 'each'],
-      ['itm_webbing', 'Tubular Webbing 20 ft', 'cat_rescue', 'drw_6', 6, 3, 'each'],
-      ['itm_carabiner', 'Carabiners', 'cat_rescue', 'drw_6', 10, 6, 'each'],
-      ['itm_punch', 'Window Punch', 'cat_rescue', 'drw_6', 4, 2, 'each'],
-      ['itm_prybar', 'Pry Bar', 'cat_rescue', 'drw_6', 2, 1, 'each'],
+      ['itm_radio', 'Portable Radio', 'cat_radio', 'drw_2', 3, 2, 'each'],
+      ['itm_mic', 'Lapel Speaker Mic', 'cat_radio', 'drw_2', 5, 2, 'each'],
+      ['itm_holster', 'Radio Holster', 'cat_radio', 'drw_2', 6, 2, 'each'],
+      ['itm_chock', 'Door Chocks', 'cat_rescue', 'drw_5', 12, 6, 'each'],
+      ['itm_webbing', 'Tubular Webbing 20 ft', 'cat_rescue', 'drw_5', 6, 3, 'each'],
+      ['itm_carabiner', 'Carabiners', 'cat_rescue', 'drw_5', 10, 6, 'each'],
+      ['itm_punch', 'Window Punch', 'cat_rescue', 'drw_5', 4, 2, 'each'],
+      ['itm_prybar', 'Pry Bar', 'cat_rescue', 'drw_5', 2, 1, 'each'],
     ].map(([id, name, categoryId, drawerId, qty, par, unit]) =>
       ({ id, name, categoryId, drawerId, qty, par, unit }));
 
